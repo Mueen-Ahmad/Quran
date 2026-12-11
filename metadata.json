@@ -1,0 +1,6 @@
+{
+  "name": "এক নজরে কুরআন — সূরা অধ্যয়ন সহায়িকা",
+  "description": "বাংলায় কাঠামোবদ্ধ সূরা অধ্যয়ন, তাদাব্বুর, শানে নুযুল ও থিমভিত্তিক কুরআন গবেষণা সহায়িকা (সূরা ৯২–১১৪)।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
