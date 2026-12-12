@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { BookInfoModal } from './components/BookInfoModal';
 import { FlowPathView } from './components/FlowPathView';
+import { FullscreenButton } from './components/FullscreenButton';
 import { Header } from './components/Header';
 import { NotesJournalView } from './components/NotesJournalView';
 import { ProgressMapView } from './components/ProgressMapView';
@@ -21,6 +22,11 @@ import type {
   RevelationPeriod,
   StudyLens,
 } from './types/surah';
+import {
+  exitNativeFullscreen,
+  getNativeFullscreenElement,
+  requestNativeFullscreen,
+} from './utils/fullscreenHelpers';
 import { filterSurahs, getAdjacentSurahs } from './utils/studyHelpers';
 import {
   THEME_STORAGE_KEY,
@@ -70,9 +76,16 @@ export default function App() {
   );
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isBookInfoOpen, setIsBookInfoOpen] = useState(false);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(() =>
+    typeof document !== 'undefined'
+      ? Boolean(getNativeFullscreenElement(document))
+      : false
+  );
+  const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+  const rootScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -82,6 +95,39 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = Boolean(getNativeFullscreenElement(document));
+      setIsNativeFullscreen(active);
+      if (active) {
+        setIsFallbackFullscreen(false);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isFallbackFullscreen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsFallbackFullscreen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFallbackFullscreen]);
 
   useEffect(() => {
     try {
@@ -178,6 +224,7 @@ export default function App() {
       if (activeLens === 'flow' && !targetHasFlow) setActiveLens('all');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    rootScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleToggleStudied = (surahNumber: number) => {
@@ -213,13 +260,34 @@ export default function App() {
     }
   };
 
+  const isFullscreen = isNativeFullscreen || isFallbackFullscreen;
+
+  const handleToggleFullscreen = async () => {
+    if (isFullscreen) {
+      if (getNativeFullscreenElement(document)) {
+        await exitNativeFullscreen(document);
+      }
+      setIsFallbackFullscreen(false);
+      return;
+    }
+
+    const enteredNative = await requestNativeFullscreen(document.documentElement);
+    if (!enteredNative || !getNativeFullscreenElement(document)) {
+      setIsFallbackFullscreen(true);
+    }
+  };
+
   const isModern = theme === 'modern';
 
   return (
     <MotionConfig reducedMotion="user">
       <div
+        ref={rootScrollRef}
         data-theme={theme}
+        data-fullscreen={isFullscreen ? 'true' : 'false'}
         className={`min-h-screen transition-colors duration-300 ${
+          isFallbackFullscreen ? 'fixed inset-0 z-[35] overflow-y-auto' : ''
+        } ${
           isModern
             ? 'modern-canvas text-[#16201D]'
             : 'bg-[#F8F6F0] text-[#1C1B18]'
@@ -406,6 +474,12 @@ export default function App() {
         <BookInfoModal
           isOpen={isBookInfoOpen}
           onClose={() => setIsBookInfoOpen(false)}
+        />
+
+        <FullscreenButton
+          isFullscreen={isFullscreen}
+          onToggle={handleToggleFullscreen}
+          hidden={isMobileDrawerOpen || isBookInfoOpen}
         />
       </div>
     </MotionConfig>
