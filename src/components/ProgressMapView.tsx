@@ -46,7 +46,7 @@ export function ProgressMapView({
           <LeafSprig className="h-8 w-10 shrink-0" />
         </div>
         <p className="mt-1.5 text-sm text-[#5C5850] modern:text-[#5C442B]">
-          সূরা লাইল (৯২) থেকে সূরা নাস (১১৪) পর্যন্ত ২৩টি সূরার মুসহাফ ও নাযিল ক্রম তুলনা এবং আপনার অধ্যয়ন অগ্রগতি।
+          সূরা মাআরিজ (৭০) থেকে সূরা নাস (১১৪) পর্যন্ত ৪৫টি সূরার মুসহাফ ও নাযিল ক্রম তুলনা এবং আপনার অধ্যয়ন অগ্রগতি।
         </p>
       </div>
 
@@ -97,7 +97,7 @@ export function ProgressMapView({
             {toBanglaDigits(summary.madaniTotal)} সম্পন্ন
           </div>
           <p className="mt-2 text-xs text-[#5C5850] modern:text-[#6B4E31]">
-            বাইয়িনা, যিলযাল, নাসর, ফালাক ও নাস
+            দাহর, বাইয়িনা, যিলযাল, নাসর, ফালাক ও নাস
           </p>
         </div>
       </div>
@@ -121,7 +121,7 @@ export function ProgressMapView({
                 : 'text-[#5C5850] hover:text-[#1C1B18] modern:text-[#4B311A]'
             }`}
           >
-            তারতীব ফিল-মুসহাফ (৯২–১১৪)
+            তারতীব ফিল-মুসহাফ (৭০–১১৪)
           </button>
           <button
             type="button"

@@ -98,10 +98,10 @@ export function NotesJournalView({
           </p>
           <button
             type="button"
-            onClick={() => onOpenSurah(92)}
+            onClick={() => onOpenSurah(70)}
             className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-[#14533C] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-[#0F402E] modern-push-green modern:rounded-xl modern:font-bold"
           >
-            <span>সূরা লাইল দিয়ে শুরু করুন</span>
+            <span>সূরা মাআরিজ দিয়ে শুরু করুন</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

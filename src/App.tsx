@@ -54,8 +54,8 @@ function readJsonStorage<T>(key: string, fallback: T): T {
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>('study');
   const [selectedSurahNumber, setSelectedSurahNumber] = useState<number>(() => {
-    const saved = readJsonStorage<number>(STORAGE_KEYS.selectedSurah, 92);
-    return SURAHS.some((s) => s.number === saved) ? saved : 92;
+    const saved = readJsonStorage<number>(STORAGE_KEYS.selectedSurah, 70);
+    return SURAHS.some((s) => s.number === saved) ? saved : 70;
   });
   const [activeLens, setActiveLens] = useState<StudyLens>('all');
   const [searchQuery, setSearchQuery] = useState('');

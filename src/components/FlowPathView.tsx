@@ -78,7 +78,7 @@ export function FlowPathView({ surahs, onOpenSurah }: FlowPathViewProps) {
               <LeafSprig className="h-8 w-10 shrink-0" />
             </div>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#5C5850] modern:text-[#5C442B]">
-              সূরা লাইল (৯২) থেকে সূরা নাস (১১৪) পর্যন্ত প্রতিটি সূরার সেন্ট্রাল থিম, গতিপথের ধাপ ও আয়াতভিত্তিক ওভারভিউ{' '}
+              সূরা মাআরিজ (৭০) থেকে সূরা নাস (১১৪) পর্যন্ত প্রতিটি সূরার সেন্ট্রাল থিম, গতিপথের ধাপ ও আয়াতভিত্তিক ওভারভিউ{' '}
               <strong className="font-semibold text-[#1C1B18] modern:text-[#4A2B13]">
                 তারতীব বিন-নুযুল
               </strong>{' '}
