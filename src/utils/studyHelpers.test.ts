@@ -135,10 +135,10 @@ test('buildStudyNotesMarkdown formats studied surahs and user notes', () => {
   assert.match(md, /অন্তরের প্রশান্তির জন্য দান করা জরুরি/);
 });
 
-test('SURAHS dataset contains complete sequential Surahs 70 through 114', () => {
-  assert.equal(SURAHS.length, 45);
+test('SURAHS dataset contains complete sequential Surahs 1 through 114', () => {
+  assert.equal(SURAHS.length, 114);
   SURAHS.forEach((surah, idx) => {
-    assert.equal(surah.number, 70 + idx);
+    assert.equal(surah.number, 1 + idx);
     assert.ok(surah.nameBangla.length > 0);
     assert.ok(surah.nameArabic.length > 0);
     assert.ok(surah.majorThemes.length >= 2);

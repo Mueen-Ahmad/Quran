@@ -52,7 +52,7 @@ test('querySurahs searches across deep topics, period filter, and Bangla/English
     periodFilter: 'মাদানি',
     sortBy: 'mushaf',
   });
-  assert.equal(madani.length, 6);
+  assert.equal(madani.length, 29);
   assert.ok(madani.every((s) => s.period === 'মাদানি'));
 
   // Search by English digits or Bangla digits
@@ -82,7 +82,7 @@ test('querySurahs sorts accurately by mushaf, revelation order, and ayahCount', 
     periodFilter: 'all',
     sortBy: 'ayahCount',
   });
-  assert.equal(byAyahCount[0]?.number, 74); // Surah Muddathir: 56 ayahs
+  assert.equal(byAyahCount[0]?.number, 2); // Surah Al-Baqarah: 286 ayahs
   for (let i = 1; i < byAyahCount.length; i++) {
     assert.ok(byAyahCount[i].ayahCount <= byAyahCount[i - 1].ayahCount);
   }

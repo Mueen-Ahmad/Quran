@@ -41,7 +41,7 @@ export function SurahSidebar({
   onOpenBookInfo,
 }: SurahSidebarProps) {
   const studiedSet = new Set(studiedNumbers);
-  const completedCount = studiedNumbers.filter((n) => n >= 70 && n <= 114).length;
+  const completedCount = studiedNumbers.filter((n) => n >= 1 && n <= 114).length;
 
   const filterTabs: { id: 'all' | RevelationPeriod; label: string }[] = [
     { id: 'all', label: 'সব' },
@@ -54,7 +54,7 @@ export function SurahSidebar({
       <div className="border-b border-[#E5E0D5] p-4 modern:border-b-[2.5px] modern:border-[#6D4523]/30 modern:bg-[#F4E6C3]/75">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2 className="font-serif-bn text-base font-bold text-[#1C1B18] modern:text-[#4A2B13]">
-            সূচিপত্র (৭০–১১৪)
+            সূচিপত্র (১–১১৪)
           </h2>
           <span className="tabular-nums-bn text-xs font-medium text-[#5C5850] modern:font-bold modern:text-[#276E32]">
             {toBanglaDigits(completedCount)}/{toBanglaDigits(totalSurahCount)} সম্পন্ন

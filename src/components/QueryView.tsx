@@ -132,7 +132,7 @@ export function QueryView({ surahs, onOpenSurah }: QueryViewProps) {
               <LeafSprig className="h-8 w-10 shrink-0" />
             </div>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#5C5850] modern:text-[#5C442B]">
-              সূরা মাআরিজ (৭০) থেকে সূরা নাস (১১৪) পর্যন্ত ৪৫টি সূরার তারতীব বিন-নুযুল, তারতীব ফিল-মুসহাফ, অবতীর্ণের প্রেক্ষাপট, আয়াত সংখ্যা, ক্রম, শ্রেণিবিভাগ, মুসহাফ অবস্থান, মেজর থিমসহ সকল ২০টি টপিক একসাথে অনুসন্ধান ও তুলনা করুন।
+              সূরা ফাতিহা (১) থেকে সূরা নাস (১১৪) পর্যন্ত ১১৪টি সূরার তারতীব বিন-নুযুল, তারতীব ফিল-মুসহাফ, অবতীর্ণের প্রেক্ষাপট, আয়াত সংখ্যা, ক্রম, শ্রেণিবিভাগ, মুসহাফ অবস্থান, মেজর থিমসহ সকল ২০টি টপিক একসাথে অনুসন্ধান ও তুলনা করুন।
             </p>
           </div>
           <div className="tabular-nums-bn text-sm font-medium text-[#5C5850] modern:text-[#5C442B]">
@@ -224,7 +224,7 @@ export function QueryView({ surahs, onOpenSurah }: QueryViewProps) {
               onChange={(e) => setSortBy(e.target.value as QuerySortBy)}
               className="h-10 w-full rounded-lg border border-[#D9D3C7] bg-white px-3 text-sm text-[#1C1B18] focus:border-[#14533C] focus:outline-none focus:ring-2 focus:ring-[#14533C]/15 modern:rounded-xl modern:border-2 modern:border-[#6D4523] modern:bg-[#FFFDF8]"
             >
-              <option value="mushaf">মুসহাফ অবস্থান (৭০–১১৪)</option>
+              <option value="mushaf">মুসহাফ অবস্থান (১–১১৪)</option>
               <option value="revelation">নাযিল ক্রম (তারতীব)</option>
               <option value="ayahCount">আয়াত সংখ্যা (বেশি থেকে কম)</option>
             </select>

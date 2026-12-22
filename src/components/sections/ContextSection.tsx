@@ -11,7 +11,7 @@ export function ContextSection({ surah, onSelectSurah }: ContextSectionProps) {
   const { otherSurahConnection } = surah;
   const canJumpToConnected =
     typeof otherSurahConnection.connectedSurahNumber === 'number' &&
-    otherSurahConnection.connectedSurahNumber >= 70 &&
+    otherSurahConnection.connectedSurahNumber >= 1 &&
     otherSurahConnection.connectedSurahNumber <= 114;
 
   return (
