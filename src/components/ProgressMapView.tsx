@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Circle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Flame } from 'lucide-react';
 import type { SurahEntry } from '../types/surah';
+import type { StreakSummary } from '../utils/practiceHelpers';
 import { calculateStudyProgress, toBanglaDigits } from '../utils/studyHelpers';
 import { LeafSprig, WoodCornerPins } from './NatureAccents';
 
 interface ProgressMapViewProps {
   surahs: SurahEntry[];
   studiedNumbers: number[];
+  streakSummary?: StreakSummary;
+  onOpenStreak?: () => void;
   onToggleStudied: (surahNumber: number) => void;
   onOpenSurah: (surahNumber: number) => void;
 }
@@ -14,6 +17,8 @@ interface ProgressMapViewProps {
 export function ProgressMapView({
   surahs,
   studiedNumbers,
+  streakSummary,
+  onOpenStreak,
   onToggleStudied,
   onOpenSurah,
 }: ProgressMapViewProps) {
@@ -101,6 +106,34 @@ export function ProgressMapView({
           </p>
         </div>
       </div>
+
+      {/* Compact Daily Streak Ribbon */}
+      {streakSummary && onOpenStreak && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#9A5B13]/25 bg-[#9A5B13]/8 px-4 py-3 modern:rounded-2xl modern:border-2 modern:border-[#6D4523]/40">
+          <div className="flex flex-wrap items-center gap-2.5 text-sm">
+            <Flame className="h-5 w-5 shrink-0 text-[#9A5B13]" aria-hidden="true" />
+            <span className="font-semibold text-[#1C1B18]">
+              দৈনিক স্ট্রিক:{' '}
+              <strong className="tabular-nums-bn text-[#9A5B13]">
+                {toBanglaDigits(streakSummary.currentStreak)} দিন
+              </strong>
+            </span>
+            <span className="text-xs text-[#5C5850]">
+              (আজ {toBanglaDigits(streakSummary.todayCount)} /{' '}
+              {toBanglaDigits(streakSummary.dailyGoal)} · সর্বোচ্চ{' '}
+              {toBanglaDigits(streakSummary.bestStreak)} দিন)
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenStreak}
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#9A5B13] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#7D490E]"
+          >
+            <span>চর্চা ও স্ট্রিক দেখুন</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Sort Controls */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">

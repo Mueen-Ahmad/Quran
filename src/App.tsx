@@ -5,8 +5,10 @@ import { FlowPathView } from './components/FlowPathView';
 import { FullscreenButton } from './components/FullscreenButton';
 import { Header } from './components/Header';
 import { NotesJournalView } from './components/NotesJournalView';
+import { PracticeView } from './components/PracticeView';
 import { ProgressMapView } from './components/ProgressMapView';
 import { QueryView } from './components/QueryView';
+import { ResearchView } from './components/ResearchView';
 import { SurahHeaderHero } from './components/SurahHeaderHero';
 import { SurahLensTabs } from './components/SurahLensTabs';
 import { SurahSidebar } from './components/SurahSidebar';
@@ -19,7 +21,14 @@ import { BOOK_METADATA, SURAHS } from './data';
 import type {
   AppTheme,
   AppView,
+  ColorMode,
+  FlashcardProgressState,
+  FontSizeLevel,
+  PracticeTab,
+  QuizStatsState,
+  ResearchTab,
   RevelationPeriod,
+  StreakState,
   StudyLens,
 } from './types/surah';
 import {
@@ -27,6 +36,21 @@ import {
   getNativeFullscreenElement,
   requestNativeFullscreen,
 } from './utils/fullscreenHelpers';
+import {
+  calculateStreakStats,
+  createDefaultStreakState,
+  getLocalDateKey,
+  normalizeStreakState,
+  recordDailyActivity,
+} from './utils/practiceHelpers';
+import {
+  COLOR_MODE_STORAGE_KEY,
+  FONT_SIZE_STORAGE_KEY,
+  normalizeColorMode,
+  normalizeFontSize,
+  stepFontSize,
+  toggleColorMode,
+} from './utils/readingPrefsHelpers';
 import { filterSurahs, getAdjacentSurahs } from './utils/studyHelpers';
 import {
   THEME_STORAGE_KEY,
@@ -39,6 +63,9 @@ const STORAGE_KEYS = {
   bookmarks: 'ek_nojore_quran_bookmarks_v1',
   notes: 'ek_nojore_quran_notes_v1',
   selectedSurah: 'ek_nojore_quran_selected_v1',
+  streak: 'ek_nojore_quran_streak_v1',
+  quizStats: 'ek_nojore_quran_quiz_stats_v1',
+  flashcards: 'ek_nojore_quran_flashcards_v1',
 } as const;
 
 function readJsonStorage<T>(key: string, fallback: T): T {
@@ -74,6 +101,35 @@ export default function App() {
   const [theme, setTheme] = useState<AppTheme>(() =>
     normalizeAppTheme(readJsonStorage<unknown>(THEME_STORAGE_KEY, 'classic'))
   );
+  const [colorMode, setColorMode] = useState<ColorMode>(() =>
+    normalizeColorMode(readJsonStorage<unknown>(COLOR_MODE_STORAGE_KEY, 'light'))
+  );
+  const [fontSize, setFontSize] = useState<FontSizeLevel>(() =>
+    normalizeFontSize(readJsonStorage<unknown>(FONT_SIZE_STORAGE_KEY, 'md'))
+  );
+  const [streakState, setStreakState] = useState<StreakState>(() =>
+    normalizeStreakState(
+      readJsonStorage<unknown>(STORAGE_KEYS.streak, createDefaultStreakState())
+    )
+  );
+  const [quizStats, setQuizStats] = useState<QuizStatsState>(() =>
+    readJsonStorage<QuizStatsState>(STORAGE_KEYS.quizStats, {
+      totalCompleted: 0,
+      bestPercentage: 0,
+    })
+  );
+  const [flashcardProgress, setFlashcardProgress] =
+    useState<FlashcardProgressState>(() =>
+      readJsonStorage<FlashcardProgressState>(STORAGE_KEYS.flashcards, {
+        knownNumbers: [],
+        reviewNumbers: [],
+      })
+    );
+  const [researchInitialTab, setResearchInitialTab] =
+    useState<ResearchTab>('compare');
+  const [practiceInitialTab, setPracticeInitialTab] =
+    useState<PracticeTab>('quiz');
+  const [practiceTabKey, setPracticeTabKey] = useState(0);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isBookInfoOpen, setIsBookInfoOpen] = useState(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(() =>
@@ -95,6 +151,30 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-color-mode', colorMode);
+    try {
+      window.localStorage.setItem(
+        COLOR_MODE_STORAGE_KEY,
+        JSON.stringify(colorMode)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [colorMode]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-font-size', fontSize);
+    try {
+      window.localStorage.setItem(
+        FONT_SIZE_STORAGE_KEY,
+        JSON.stringify(fontSize)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [fontSize]);
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -173,6 +253,44 @@ export default function App() {
     }
   }, [selectedSurahNumber]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.streak,
+        JSON.stringify(streakState)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [streakState]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.quizStats,
+        JSON.stringify(quizStats)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [quizStats]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.flashcards,
+        JSON.stringify(flashcardProgress)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [flashcardProgress]);
+
+  const streakSummary = useMemo(
+    () => calculateStreakStats(streakState),
+    [streakState]
+  );
+
   const filteredSurahs = useMemo(
     () =>
       filterSurahs(SURAHS, {
@@ -227,12 +345,76 @@ export default function App() {
     rootScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleToggleStudied = (surahNumber: number) => {
-    setStudiedNumbers((prev) =>
-      prev.includes(surahNumber)
-        ? prev.filter((n) => n !== surahNumber)
-        : [...prev, surahNumber]
+  const handleRecordActivity = (amount = 1) => {
+    setStreakState((prev) =>
+      recordDailyActivity(prev, getLocalDateKey(), amount)
     );
+  };
+
+  const handleUpdateDailyGoal = (goal: number) => {
+    const safeGoal = Math.max(1, Math.min(20, Math.round(goal)));
+    setStreakState((prev) => ({ ...prev, dailyGoal: safeGoal }));
+  };
+
+  const handleCompleteQuiz = (correctCount: number, totalCount: number) => {
+    const pct = Math.round((correctCount / Math.max(1, totalCount)) * 100);
+    setQuizStats((prev) => ({
+      totalCompleted: prev.totalCompleted + 1,
+      bestPercentage: Math.max(prev.bestPercentage, pct),
+      lastScoreText: `${correctCount}/${totalCount}`,
+    }));
+    handleRecordActivity(1);
+  };
+
+  const handleMarkFlashcard = (
+    surahNumber: number,
+    status: 'known' | 'review'
+  ) => {
+    setFlashcardProgress((prev) => {
+      if (status === 'known') {
+        const alreadyKnown = prev.knownNumbers.includes(surahNumber);
+        return {
+          knownNumbers: alreadyKnown
+            ? prev.knownNumbers
+            : [...prev.knownNumbers, surahNumber],
+          reviewNumbers: prev.reviewNumbers.filter((n) => n !== surahNumber),
+        };
+      }
+      const alreadyReview = prev.reviewNumbers.includes(surahNumber);
+      return {
+        knownNumbers: prev.knownNumbers.filter((n) => n !== surahNumber),
+        reviewNumbers: alreadyReview
+          ? prev.reviewNumbers
+          : [...prev.reviewNumbers, surahNumber],
+      };
+    });
+    if (status === 'known') {
+      handleRecordActivity(1);
+    }
+  };
+
+  const handleResetFlashcards = () => {
+    setFlashcardProgress({ knownNumbers: [], reviewNumbers: [] });
+  };
+
+  const handleOpenStreakView = () => {
+    setPracticeInitialTab('streak');
+    setPracticeTabKey((k) => k + 1);
+    setActiveView('practice');
+  };
+
+  const handleToggleStudied = (surahNumber: number) => {
+    setStudiedNumbers((prev) => {
+      const exists = prev.includes(surahNumber);
+      if (!exists) {
+        setStreakState((s) =>
+          recordDailyActivity(s, getLocalDateKey(), 1)
+        );
+      }
+      return exists
+        ? prev.filter((n) => n !== surahNumber)
+        : [...prev, surahNumber];
+    });
   };
 
   const handleToggleBookmark = (surahNumber: number) => {
@@ -284,6 +466,8 @@ export default function App() {
       <div
         ref={rootScrollRef}
         data-theme={theme}
+        data-color-mode={colorMode}
+        data-font-size={fontSize}
         data-fullscreen={isFullscreen ? 'true' : 'false'}
         className={`min-h-screen transition-colors duration-300 ${
           isFallbackFullscreen ? 'fixed inset-0 z-[35] overflow-y-auto' : ''
@@ -296,9 +480,23 @@ export default function App() {
         <Header
           activeView={activeView}
           theme={theme}
-          onSelectView={setActiveView}
+          colorMode={colorMode}
+          fontSize={fontSize}
+          currentStreak={streakSummary.currentStreak}
+          onSelectView={(view) => {
+            if (view === 'research') setResearchInitialTab('compare');
+            if (view === 'practice') setPracticeInitialTab('quiz');
+            setActiveView(view);
+          }}
           onToggleTheme={() => setTheme((prev) => toggleAppTheme(prev))}
+          onToggleColorMode={() =>
+            setColorMode((prev) => toggleColorMode(prev))
+          }
+          onChangeFontSize={(dir) =>
+            setFontSize((prev) => stepFontSize(prev, dir))
+          }
           onOpenBookInfo={() => setIsBookInfoOpen(true)}
+          onOpenStreak={handleOpenStreakView}
           onTriggerSearch={handleTriggerSearch}
           onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)}
         />
@@ -321,8 +519,22 @@ export default function App() {
             onCloseMobile={() => setIsMobileDrawerOpen(false)}
             showDesktopRail={activeView === 'study'}
             activeView={activeView}
-            onSelectView={setActiveView}
+            onSelectView={(view) => {
+              if (view === 'research') setResearchInitialTab('compare');
+              if (view === 'practice') setPracticeInitialTab('quiz');
+              setActiveView(view);
+            }}
             onOpenBookInfo={() => setIsBookInfoOpen(true)}
+            theme={theme}
+            colorMode={colorMode}
+            fontSize={fontSize}
+            onToggleTheme={() => setTheme((prev) => toggleAppTheme(prev))}
+            onToggleColorMode={() =>
+              setColorMode((prev) => toggleColorMode(prev))
+            }
+            onChangeFontSize={(dir) =>
+              setFontSize((prev) => stepFontSize(prev, dir))
+            }
           />
 
           {activeView === 'study' && (
@@ -411,7 +623,7 @@ export default function App() {
         <AnimatePresence mode="wait">
           {activeView === 'flowPath' && (
             <motion.div
-              key={isModern ? 'view-flowPath' : 'classic-flowPath'}
+              key="view-flowPath"
               initial={isModern ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={isModern ? { opacity: 0 } : undefined}
@@ -421,9 +633,50 @@ export default function App() {
             </motion.div>
           )}
 
+          {activeView === 'research' && (
+            <motion.div
+              key="view-research"
+              initial={isModern ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              exit={isModern ? { opacity: 0 } : undefined}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <ResearchView
+                surahs={SURAHS}
+                initialTab={researchInitialTab}
+                onOpenSurah={handleSelectSurah}
+              />
+            </motion.div>
+          )}
+
+          {activeView === 'practice' && (
+            <motion.div
+              key={`view-practice-${practiceTabKey}`}
+              initial={isModern ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              exit={isModern ? { opacity: 0 } : undefined}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <PracticeView
+                surahs={SURAHS}
+                studiedNumbers={studiedNumbers}
+                streakState={streakState}
+                quizStats={quizStats}
+                flashcardProgress={flashcardProgress}
+                initialTab={practiceInitialTab}
+                onRecordActivity={handleRecordActivity}
+                onUpdateDailyGoal={handleUpdateDailyGoal}
+                onCompleteQuiz={handleCompleteQuiz}
+                onMarkFlashcard={handleMarkFlashcard}
+                onResetFlashcards={handleResetFlashcards}
+                onOpenSurah={handleSelectSurah}
+              />
+            </motion.div>
+          )}
+
           {activeView === 'query' && (
             <motion.div
-              key={isModern ? 'view-query' : 'classic-query'}
+              key="view-query"
               initial={isModern ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={isModern ? { opacity: 0 } : undefined}
@@ -435,7 +688,7 @@ export default function App() {
 
           {activeView === 'progress' && (
             <motion.div
-              key={isModern ? 'view-progress' : 'classic-progress'}
+              key="view-progress"
               initial={isModern ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={isModern ? { opacity: 0 } : undefined}
@@ -444,6 +697,8 @@ export default function App() {
               <ProgressMapView
                 surahs={SURAHS}
                 studiedNumbers={studiedNumbers}
+                streakSummary={streakSummary}
+                onOpenStreak={handleOpenStreakView}
                 onToggleStudied={handleToggleStudied}
                 onOpenSurah={handleSelectSurah}
               />
@@ -452,7 +707,7 @@ export default function App() {
 
           {activeView === 'journal' && (
             <motion.div
-              key={isModern ? 'view-journal' : 'classic-journal'}
+              key="view-journal"
               initial={isModern ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={isModern ? { opacity: 0 } : undefined}

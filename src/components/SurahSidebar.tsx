@@ -1,6 +1,14 @@
-import { Check, Search, X } from 'lucide-react';
+import { BookOpen, Check, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
 import type { RefObject } from 'react';
-import type { AppView, RevelationPeriod, SurahEntry } from '../types/surah';
+import type {
+  AppTheme,
+  AppView,
+  ColorMode,
+  FontSizeLevel,
+  RevelationPeriod,
+  SurahEntry,
+} from '../types/surah';
+import { FONT_SIZE_LABELS, FONT_SIZE_ORDER } from '../utils/readingPrefsHelpers';
 import { toBanglaDigits } from '../utils/studyHelpers';
 
 interface SurahSidebarProps {
@@ -20,6 +28,12 @@ interface SurahSidebarProps {
   activeView: AppView;
   onSelectView: (view: AppView) => void;
   onOpenBookInfo: () => void;
+  theme?: AppTheme;
+  colorMode?: ColorMode;
+  fontSize?: FontSizeLevel;
+  onToggleTheme?: () => void;
+  onToggleColorMode?: () => void;
+  onChangeFontSize?: (direction: 'inc' | 'dec') => void;
 }
 
 export function SurahSidebar({
@@ -39,7 +53,15 @@ export function SurahSidebar({
   activeView,
   onSelectView,
   onOpenBookInfo,
+  theme = 'classic',
+  colorMode = 'light',
+  fontSize = 'md',
+  onToggleTheme,
+  onToggleColorMode,
+  onChangeFontSize,
 }: SurahSidebarProps) {
+  const isMinFont = fontSize === FONT_SIZE_ORDER[0];
+  const isMaxFont = fontSize === FONT_SIZE_ORDER[FONT_SIZE_ORDER.length - 1];
   const studiedSet = new Set(studiedNumbers);
   const completedCount = studiedNumbers.filter((n) => n >= 1 && n <= 114).length;
 
@@ -217,9 +239,11 @@ export function SurahSidebar({
 
   const mobileNavItems: { id: AppView; label: string }[] = [
     { id: 'study', label: 'সূরা পাঠ' },
-    { id: 'flowPath', label: 'গতিপথ ও ওভারভিউ' },
+    { id: 'flowPath', label: 'গতিপথ' },
+    { id: 'research', label: 'গবেষণা' },
+    { id: 'practice', label: 'চর্চা' },
     { id: 'query', label: 'Query' },
-    { id: 'progress', label: 'অধ্যয়ন মানচিত্র' },
+    { id: 'progress', label: 'অগ্রগতি' },
     { id: 'journal', label: 'আমার ভাবনা' },
   ];
 
@@ -301,6 +325,74 @@ export function SurahSidebar({
                 বই পরিচিতি
               </button>
             </nav>
+
+            {/* Mobile Reading Controls */}
+            {(onToggleTheme || onToggleColorMode || onChangeFontSize) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] bg-[#F8F6F0] px-3 py-2.5 lg:hidden modern:border-b-2 modern:border-[#6D4523]/20 modern:bg-[#F5E9CC]/70">
+                {onChangeFontSize && (
+                  <div className="inline-flex h-8 items-center rounded-lg border border-[#D9D3C7] bg-white p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => onChangeFontSize('dec')}
+                      disabled={isMinFont}
+                      aria-label="ফন্ট ছোট করুন"
+                      className="h-full w-7 rounded text-xs font-bold text-[#1C1B18] disabled:opacity-35"
+                    >
+                      অ-
+                    </button>
+                    <span className="px-1.5 text-[11px] font-medium text-[#5C5850]">
+                      {FONT_SIZE_LABELS[fontSize]}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onChangeFontSize('inc')}
+                      disabled={isMaxFont}
+                      aria-label="ফন্ট বড় করুন"
+                      className="h-full w-7 rounded text-xs font-bold text-[#1C1B18] disabled:opacity-35"
+                    >
+                      অ+
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5">
+                  {onToggleColorMode && (
+                    <button
+                      type="button"
+                      onClick={onToggleColorMode}
+                      aria-label={
+                        colorMode === 'dark'
+                          ? 'লাইট মোড চালু করুন'
+                          : 'ডার্ক মোড চালু করুন'
+                      }
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D9D3C7] bg-white px-2.5 text-[11px] font-semibold text-[#1C1B18]"
+                    >
+                      {colorMode === 'dark' ? (
+                        <Sun className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                      ) : (
+                        <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{colorMode === 'dark' ? 'লাইট' : 'ডার্ক'}</span>
+                    </button>
+                  )}
+
+                  {onToggleTheme && (
+                    <button
+                      type="button"
+                      onClick={onToggleTheme}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D9D3C7] bg-white px-2.5 text-[11px] font-semibold text-[#14533C]"
+                    >
+                      {theme === 'classic' ? (
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{theme === 'classic' ? 'Modern' : 'Classic'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="min-h-0 flex-1">{listContent}</div>
           </div>

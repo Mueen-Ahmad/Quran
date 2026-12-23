@@ -8,11 +8,43 @@ export type StudyLens =
   | 'flow'
   | 'reflections';
 
-export type AppView = 'study' | 'flowPath' | 'query' | 'progress' | 'journal';
+export type AppView =
+  | 'study'
+  | 'flowPath'
+  | 'research'
+  | 'practice'
+  | 'query'
+  | 'progress'
+  | 'journal';
 
 export type FlowPathOrder = 'nuzul' | 'mushaf';
 
 export type AppTheme = 'classic' | 'modern';
+
+export type ColorMode = 'light' | 'dark';
+
+export type FontSizeLevel = 'sm' | 'md' | 'lg' | 'xl';
+
+export type ResearchTab = 'compare' | 'themes';
+
+export type PracticeTab = 'quiz' | 'flashcards' | 'streak';
+
+export interface StreakState {
+  dailyGoal: number;
+  activityByDate: Record<string, number>;
+  bestStreak: number;
+}
+
+export interface QuizStatsState {
+  totalCompleted: number;
+  bestPercentage: number;
+  lastScoreText?: string;
+}
+
+export interface FlashcardProgressState {
+  knownNumbers: number[];
+  reviewNumbers: number[];
+}
 
 export type QuerySortBy = 'mushaf' | 'revelation' | 'ayahCount';
 
